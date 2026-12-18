@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cerebras WSE · capacity</title>
+<script src="../shared/theme.js"></script>
+<link rel="stylesheet" href="../shared/theme.css">
+<link rel="stylesheet" href="Cerebras-figures.css">
+<script defer src="../shared/embed.js"></script>
+<style>
+#grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr));gap:10px;margin:16px 0}
+.rack{padding:10px;border:1px solid var(--line);border-radius:10px}
+.slots{display:flex;gap:6px;margin-top:6px}
+.slot{width:33.33%;aspect-ratio:1;border:1px solid var(--line);border-radius:4px;
+background:repeating-linear-gradient(0deg,transparent 0 9%,var(--bg) 9% 10%),
+repeating-linear-gradient(90deg,transparent 0 9%,var(--bg) 9% 10%),
+linear-gradient(to top,var(--brand) var(--fill),var(--card-bg) var(--fill))}
+</style>
+<main>
+<div class="between">
+<label for="params">Parameters <output class="accent" id="size"></output></label>
+<select aria-label="Weight format" id="bytes">
+<option value="2">BF16 · 2 bytes</option>
+<option value="1">INT8 · 1 byte</option>
+<option value=".5">INT4 · ½ byte</option>
+</select>
+</div>
+<input id="params" type="range" min="1" max="200" value="70" aria-label="Parameters in billions">
+<strong id="result" aria-live="polite"></strong>
+<div id="grid" aria-hidden="true"></div>
+<small class="accent">Orange shows weight storage. Each square holds 44 GB.</small>
+<p id="systems"></p>
+<small>Lower bound using decimal GB and perfect packing. Layer boundaries, the key/value cache, activations and quantization metadata can all increase the space needed.</small>
+</main>
+<script src="Cerebras-capacity.js"></script>
+</html>

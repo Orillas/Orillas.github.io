@@ -1,0 +1,17 @@
+.cite {
+    font: 0.8em ui-monospace, monospace;
+    vertical-align: super;
+    line-height: 0;
+    text-decoration: none;
+}
+.sources { padding: 0; list-style: none; }
+.sources li {
+    display: grid;
+    grid-template-columns: 3ch 1fr;
+    gap: 1em;
+    margin: 0.85em 0;
+    scroll-margin-top: 1em;
+}
+.sources span { font-family: ui-monospace, monospace; color: var(--muted); }
+.sources a { overflow-wrap: anywhere; text-decoration-color: var(--muted); }
+.sources li:target, .sources a:hover, .cite:hover { color: var(--accent); }

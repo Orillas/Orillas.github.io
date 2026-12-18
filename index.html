@@ -6,42 +6,10 @@
     <meta name="description" content="Orillas - Senior Frontend Engineer & Tech Architect.">
     <title>Orillas | enjoy the journey</title>
     
-    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+    <script src="shared/theme.js"></script>
+    <link rel="stylesheet" href="shared/theme.css">
     
     <style>
-        :root {
-            /* 白天模式变量 */
-            --bg: #ffffff;
-            --fg: #1a1a1a;
-            --muted: #666666;
-            --nav-link: #1a1a1a;
-            --card-bg: #f9f9f9;
-            --border: #eeeeee;
-            --accent: #0070f3;
-            
-            /* Google 品牌色 */
-            --g-red: #EA4335;
-            --g-yellow: #FBBC05;
-            --g-green: #34A853;
-            --g-blue: #4285F4;
-
-            /* Blob 颜色变量 (清透色系) */
-            --blob-p1: #ffc2e3;
-            --blob-p2: #d4c2ff;
-            --blob-p3: #9bfcfd;
-        }
-
-        /* 夜间模式变量 */
-        [data-theme="dark"] {
-            --bg: #0a0a0a; 
-            --fg: #eeeeee;
-            --muted: #aaaaaa;
-            --nav-link: #ffffff;
-            --card-bg: #1c1c1c;
-            --border: #333333;
-            --accent: #3291ff;
-        }
-
         * { box-sizing: border-box; }
         
         body {
@@ -60,45 +28,6 @@
             margin: 0 auto;
             padding: 0 24px;
         }
-
-        /* --- Navbar --- */
-        nav {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 30px 0;
-        }
-
-        .nav-left { display: flex; align-items: center; gap: 15px; }
-        .logo {
-            font-size: 1.8rem;
-            font-weight: 900;
-            text-decoration: none; 
-            color: var(--fg); 
-            letter-spacing: -0.02em;
-        }
-        
-        .theme-toggle {
-            background: none;
-            border: none;
-            color: var(--fg);
-            cursor: pointer;
-            padding: 5px;
-            display: flex;
-            align-items: center;
-            transition: opacity 0.2s;
-        }
-        .theme-toggle:hover { opacity: 0.7; }
-
-        .nav-right { display: flex; gap: 20px; }
-        .nav-right a { 
-            text-decoration: none; 
-            color: var(--nav-link); 
-            font-size: 0.95rem; 
-            font-weight: 500;
-            border-bottom: 1px solid transparent;
-        }
-        .nav-right a:hover { border-bottom-color: var(--fg); }
 
         /* =========================================
            Header 区域 (Flex 布局)
@@ -355,14 +284,12 @@
 <div class="container">
     <nav>
         <div class="nav-left">
-            <a href="/" class="logo">Orillas</a>
-            <button id="theme-btn" class="theme-toggle" title="切换模式">
-                <i data-lucide="sun" id="theme-icon"></i>
-            </button>
+            <a href="index.html" class="logo">Orillas</a>
+            <button id="theme-btn" class="theme-toggle" title="切换明暗模式" aria-label="切换明暗模式"></button>
         </div>
         <div class="nav-right">
-            <a href="#">Blogs</a>
-            <a href="#">Project</a>
+            <a href="blog/index.html">Blogs</a>
+            <a href="#projects">Project</a>
         </div>
     </nav>
 
@@ -388,14 +315,14 @@
     </header>
 
 
-    <section>
+    <section id="projects">
         <h2 class="section-title">Notes</h2>
         
         <div class="project-grid">
             <a href="https://github.com/Orillas/TinyTorch_Orillas" class="project-card">
                 <h3>
                     TinyTorch
-                    <i data-lucide="arrow-up-right" style="width: 20px; color: var(--muted); stroke-width: 2px;"></i>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg>
                 </h3>
                 <p>Based on Harvard educational projects,Learning how to build a ML frameworl from scratch.</p>
             </a>
@@ -403,7 +330,7 @@
             <a href="https://github.com/Orillas/minivLLM" class="project-card">
                 <h3>
                     vLLM
-                    <i data-lucide="arrow-up-right" style="width: 20px; color: var(--muted); stroke-width: 2px;"></i>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg>
                 </h3>
                 <p>Learning how to design inference engine.</p>
             </a>
@@ -414,39 +341,6 @@
         © <script>document.write(new Date().getFullYear())</script> Orillas. Build with precision.
     </footer>
 </div>
-
-<script>
-    lucide.createIcons();
-
-    const themeBtn = document.getElementById('theme-btn');
-    const htmlElement = document.documentElement;
-    const currentTheme = localStorage.getItem('theme') || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-    
-    if (currentTheme === 'dark') {
-        htmlElement.setAttribute('data-theme', 'dark');
-        updateIcon('moon');
-    }
-
-    themeBtn.addEventListener('click', () => {
-        let theme = htmlElement.getAttribute('data-theme');
-        if (theme === 'dark') {
-            htmlElement.removeAttribute('data-theme');
-            localStorage.setItem('theme', 'light');
-            updateIcon('sun');
-        } else {
-            htmlElement.setAttribute('data-theme', 'dark');
-            localStorage.setItem('theme', 'dark');
-            updateIcon('moon');
-        }
-    });
-
-    function updateIcon(iconName) {
-        themeBtn.innerHTML = `<i data-lucide="${iconName}"></i>`;
-        lucide.createIcons();
-    }
-</script>
-
-
 
 </body>
 </html>

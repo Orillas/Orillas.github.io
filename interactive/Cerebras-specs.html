@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cerebras WSE · specs</title>
+<script src="../shared/theme.js"></script>
+<link rel="stylesheet" href="../shared/theme.css">
+<link rel="stylesheet" href="Cerebras-figures.css">
+<script defer src="../shared/embed.js"></script>
+<style>
+th,td{position:relative;width:30%;vertical-align:middle}
+th:first-child{width:40%;font-weight:500}
+td::before{content:"";display:block;height:3px;width:var(--width);background:var(--brand);position:absolute;bottom:2px;right:0}
+td:last-child::before{background:var(--gold)}
+@media(max-width:450px){td,th{font-size:12px;padding:8px 3px}}
+</style>
+<main>
+<div class="between">
+<strong>Peak specifications</strong>
+<div class="actions">
+<button id="wafer" aria-pressed="false">Per wafer</button>
+<button id="system" aria-pressed="true">Per system</button>
+</div>
+</div>
+<p id="scope" aria-live="polite"></p>
+<table>
+<thead><tr><th scope="col">Metric</th><th scope="col" class="accent"></th><th scope="col" class="gold"></th></tr></thead>
+<tbody></tbody>
+</table>
+<p><small>Each pair of bars uses its own scale. PB/s counts petabytes per second. Tb/s counts terabits per second. Fabric bandwidth measures traffic within wafers. I/O measures traffic off the wafers.</small></p>
+</main>
+<script src="Cerebras-specs.js"></script>
+</html>

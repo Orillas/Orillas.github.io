@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script src="../shared/theme.js"></script>
+<script defer src="../shared/embed.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vera Rubin vs GB200, per GPU</title>
+<link rel="stylesheet" href="Vera-Rubin-figures.css">
+<script src="Vera-Rubin-figures.js"></script>
+<style>
+  .t-sec { font-size: 17px; font-weight: 600; fill: var(--ink); }
+  .t-sub { font-family: var(--mono) !important; font-size: 11.5px; fill: var(--faint); }
+  .t-sch { font-family: var(--mono) !important; font-size: 11.5px; fill: var(--muted); }
+  .t-ratio { font-size: 20px; font-weight: 600; fill: var(--ink); }
+  .t-vb { font-family: var(--mono) !important; font-size: 12px; fill: var(--baseline-text); }
+  .t-vg { font-family: var(--mono) !important; font-size: 12px; fill: var(--gold-text); }
+
+  .b-baseline { fill: var(--series-baseline); }
+  .b-gold { fill: var(--series-gold); }
+
+  /* schematic: neutral greys layered on the m-computed package, square corners */
+  .sch-inner { fill: var(--bg); stroke: var(--slate); }
+  .sch-fan { stroke: var(--line); fill: none; opacity: .55; }
+  .sch-mark { fill: var(--nv-line); stroke: none; }
+  /* NVIDIA silicon (compute dies, SM cells) in NVIDIA green; HBM, NVLink and the rack stay grey */
+  .sch-die { fill: var(--nv-t); stroke: var(--nv-ts); }
+  .sch-sm { fill: var(--nv-m); stroke: var(--nv-ts); }
+  .sch-dot { fill: var(--ink); stroke: none; }
+  .mo-hot .sch-hot { fill: var(--gold-m); stroke: var(--gold-ms); }
+
+  .hit { fill: transparent; cursor: pointer; }
+  .hit:focus { outline: none; }
+  .hit:focus-visible { stroke: var(--baseline-text); stroke-width: 1.5; }
+</style>
+</head>
+<body>
+<div class="fig" id="fig">
+  <div class="fig-head">
+    <p class="fig-kicker">Hardware · per GPU</p>
+    <h1 class="fig-title">Vera Rubin vs GB200, per GPU</h1>
+    <p class="fig-sub">One GPU in Vera Rubin NVL72 compared with one GPU in GB200 NVL72. Ratios are Vera Rubin ÷ GB200.</p>
+  </div>
+  <div class="fig-frame"><span class="fig-corners"></span>
+    <svg class="fig-stage" id="stage" viewBox="0 0 736 574" role="img"
+      aria-label="Per GPU, Vera Rubin NVL72 has about 3.5× the FP8 and NVFP4 training throughput, 2.4× the HBM bandwidth, 1.5× the HBM capacity and 1.7× the NVLink bandwidth of GB200 NVL72, and 2–4× faster softmax exponentials per SM."></svg>
+    <p class="fig-note">*Sparse; other tensor values are dense. Softmax is per SM per clock. Schematic, not to scale.</p>
+  </div>
+  <div class="fig-legend">
+    <span><i class="s-baseline"></i>GB200 · Blackwell</span>
+    <span><i class="s-gold"></i>Vera Rubin · Rubin</span>
+  </div>
+  <button type="button" class="fig-link fig-table-btn" id="tbl-btn" aria-expanded="false">Show table</button>
+  <div class="fig-table-wrap" id="tbl-wrap" hidden></div>
+</div>
+<script src="Vera-Rubin-gpu-architecture.js"></script>
+</body>
+</html>

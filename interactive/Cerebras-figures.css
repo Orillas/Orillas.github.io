@@ -1,0 +1,14 @@
+@import url("../shared/figure.css");
+
+/* Cerebras logo orange for graphics, higher contrast shades for labels. */
+body {
+    --brand: #F15A29;
+    --figure-accent: light-dark(#ae350e, #ff986e);
+    --accent: var(--figure-accent);
+}
+button[aria-pressed=true] {
+    background: var(--figure-accent);
+    color: var(--bg);
+}
+input { accent-color: var(--brand); }
+:focus-visible { outline-color: var(--figure-accent); }

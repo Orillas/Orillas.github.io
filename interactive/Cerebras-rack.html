@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cerebras WSE · Nexus rack</title>
+<script src="../shared/theme.js"></script>
+<link rel="stylesheet" href="../shared/theme.css">
+<link rel="stylesheet" href="Cerebras-figures.css">
+<script defer src="../shared/embed.js"></script>
+<style>
+svg{display:block;width:100%;max-width:485px;margin:10px auto;font:13px ui-monospace,monospace;text-anchor:middle}
+svg text{fill:var(--fg)}
+#diagram[data-view="side"] #rear,#diagram[data-view="rear"] #side{display:none}
+#diagram.cut{--cover:none;--inside:inline}
+.cover{display:var(--cover,inline)}
+.inside{display:var(--inside,none)}
+#diagram[data-path="power"]{--power:1}
+#diagram[data-path="water"]{--water:1}
+#diagram[data-path="io"]{--io:1}
+.power,.water,.io{fill:none;stroke-width:3;stroke-linejoin:round;transition:opacity .2s}
+.power{stroke:#ffbb41;opacity:var(--power,0)}
+.water{stroke:#42dfce;opacity:var(--water,0)}
+.io{stroke:light-dark(#7750bf,#bd9aff);opacity:var(--io,0)}
+.pulse{stroke:white;stroke-width:1.6;stroke-dasharray:3 12}
+@media(prefers-reduced-motion:no-preference){.pulse{animation:move .65s linear infinite}@keyframes move{to{stroke-dashoffset:-15}}}
+button{padding:6px 10px}
+.controls{margin-top:10px}
+#caption{display:block;margin:8px 0 14px;color:var(--muted);font-size:13px}
+#description{margin:6px 0 0}
+main a{color:var(--figure-accent)}
+.rail{stroke:#777f86;stroke-width:1.5;fill:none}
+</style>
+<main>
+<div class="between"><strong>CS-4 · Nexus rack</strong>
+<div class="actions" role="group" aria-label="Rack view">
+<button data-view="side" aria-pressed="true">Side</button>
+<button data-view="rear" aria-pressed="false">Rear</button>
+</div></div>
+<div class="between controls">
+<div class="actions" role="group" aria-label="Trace a connection">
+<button data-path="power">Power</button>
+<button data-path="water">Cooling</button>
+<button data-path="io">I/O</button>
+</div>
+<button id="cut" aria-pressed="true">Cutaway</button>
+</div>
+<svg id="diagram" viewBox="0 0 384 396" role="img" aria-labelledby="drawingTitle" data-view="side" data-path="power" class="cut">
+<title id="drawingTitle">CS-4 rack</title>
+<defs>
+ <linearGradient id="steel"><stop stop-color="#626972"/><stop offset=".32" stop-color="#dbdee0"/><stop offset=".7" stop-color="#979fa6"/><stop offset="1" stop-color="#515962"/></linearGradient>
+ <linearGradient id="black" x2="1" y2="1"><stop stop-color="#393c40"/><stop offset="1" stop-color="#101114"/></linearGradient>
+ <linearGradient id="copper" x2="1" y2="1"><stop stop-color="#bc4f15"/><stop offset=".45" stop-color="#ffbe63"/><stop offset="1" stop-color="#c45513"/></linearGradient>
+ <pattern id="tiles" width="5" height="8.57143" patternUnits="userSpaceOnUse"><path d="M0 9V0H5" stroke="#632b0e" fill="none" stroke-width=".9"/></pattern>
+ <pattern id="psu" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="11" height="11" fill="#41474c"/><path d="M2 2h7M2 5h7M2 8h7" stroke="#101113"/></pattern>
+ <pattern id="vent" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.5" fill="#14191c"/></pattern>
+ <g id="feet"><path d="M-65 0v8h13V0M52 0v8h13V0" fill="#5b6066"/></g>
+ <path id="sidePower" d="M100 0H238"/>
+ <path id="sideWater" d="M277 -27H249V27H285"/>
+ <path id="sideIO" d="M242 0V-38H298"/>
+ <g id="sideUnit">
+  <rect x="78" y="-46" width="152" height="92" rx="2" fill="url(#black)" stroke="#51555a"/>
+  <rect x="231" y="-45" width="32" height="90" rx="2" fill="url(#steel)"/>
+  <path d="M261 -28H276V28H261" fill="none" stroke="#899197" stroke-width="7"/>
+  <rect x="265" y="-11" width="16" height="22" fill="#8b4828" rx="2"/>
+  <g class="inside">
+    <rect x="84" y="-36" width="60" height="72" fill="url(#psu)"/>
+    <path d="M144 -28H222V28H144Z" fill="#46494b"/>
+    <rect x="218" y="-34" width="19" height="68" fill="#946539"/>
+    <rect x="239" y="-30" width="4" height="60" fill="#ff783a"/>
+    <rect x="245" y="-32" width="9" height="64" fill="#596971"/>
+    <path d="M218 -36H254M218 36H254" stroke="#4e8568" stroke-width="5"/>
+  </g>
+  <g class="power"><use href="#sidePower"/><use href="#sidePower" class="pulse"/></g>
+  <g class="water"><use href="#sideWater"/><use href="#sideWater" class="pulse"/></g>
+  <g class="io"><use href="#sideIO"/><use href="#sideIO" class="pulse"/></g>
+ </g>
+ <path id="rearWater" d="M-70 -23H-22V-13H21V0H-21V13H22V23H70"/>
+ <path id="rearIO" d="M-31 0H-48V31H-78M31 0H48V31H78"/>
+ 
+ <g id="rearUnit">
+  <rect x="-61" y="-46" width="122" height="92" rx="4" fill="url(#steel)" stroke="#292f35"/>
+  <rect x="-56" y="-41" width="112" height="82" rx="3" fill="#33373a"/>
+  <g class="cover">
+    <rect x="-49" y="-37" width="98" height="74" fill="url(#vent)"/>
+    <rect x="-31" y="-39" width="62" height="78" fill="url(#steel)"/>
+    <path d="M-69 -23H-19V0H19V23H69" stroke="#929da4" fill="none" stroke-width="10" stroke-linejoin="round"/>
+    <path d="M-69 -25H-19V-2H19V21H69" stroke="#d3d7da" fill="none" stroke-width="2"/>
+    <rect x="-11" y="-14" width="22" height="28" rx="2" fill="#ed571f"/>
+  </g>
+  <g class="inside">
+    <rect x="-52" y="-36" width="104" height="72" fill="#234338"/>
+    <rect x="-33" y="-33" width="66" height="66" fill="#191c20" stroke="#ccc"/>
+    <g transform="translate(-30,-30)"><rect width="60" height="60" fill="url(#copper)"/><rect width="60" height="60" fill="url(#tiles)"/></g>
+    <path d="M-46 -28V28M46 -28V28" stroke="#c1c8c3" stroke-width="9" stroke-dasharray="4 4"/>
+  </g>
+  <g class="power"><circle r="10" stroke="#ffbb41" fill="#252322"/><circle r="3" fill="#ffbb41"/></g>
+  <g class="water"><use href="#rearWater"/><use class="pulse" href="#rearWater"/></g>
+  <g class="io"><use href="#rearIO"/><use class="pulse" href="#rearIO"/></g>
+ </g>
+</defs>
+<g id="side">
+ <text x="100" y="20">Front</text><text x="237" y="20">Rear</text>
+ <rect x="74" y="35" width="158" height="330" fill="url(#black)" rx="3"/>
+ <use href="#feet" x="153" y="365"/>
+ <use href="#sideUnit" y="96"/><use href="#sideUnit" y="200"/><use href="#sideUnit" y="304"/>
+ <path d="M82 42V358M227 42V358" class="rail"/>
+ <g class="inside"><path class="rail" d="M241 66V38H319"/><text x="321" y="29" style="font-size:11px">Wafer edge</text></g>
+ <path class="rail" d="M66 96H76M66 200H76M66 304H76"/>
+ <text x="44" y="101">01</text><text x="44" y="205">02</text><text x="44" y="309">03</text>
+ <text x="153" y="390">Power array</text>
+</g>
+<g id="rear">
+ <text x="192" y="20">Rear · 3 backpacks</text>
+ <rect x="107" y="35" width="170" height="330" fill="url(#black)" rx="3"/>
+ <use href="#feet" x="192" y="365"/>
+ <path d="M122 30V356M262 30V356" stroke="#939ea4" stroke-width="9"/>
+ <path d="M114 36V360M270 36V360" stroke="#d6a23b" stroke-width="3"/>
+ <use href="#rearUnit" x="192" y="96"/><use href="#rearUnit" x="192" y="200"/><use href="#rearUnit" x="192" y="304"/>
+ <path class="rail" d="M93 96H107M93 200H107M93 304H107"/>
+ <text x="74" y="101">01</text><text x="74" y="205">02</text><text x="74" y="309">03</text>
+ <text class="inside" x="192" y="390">1 wafer per backpack</text>
+ <text class="cover" x="192" y="390">External plumbing</text>
+</g>
+</svg>
+<small id="caption" aria-live="polite"></small>
+<strong id="headline"></strong>
+<p id="description" aria-live="polite"></p>
+<small>Functional diagrams based on the <a href="https://www.cerebras.ai/blog/introducing-cerebras-cs-4">Nexus rack and backpack illustrations</a>. Dimensions, fittings and flow paths are schematic.</small>
+</main>
+<script src="Cerebras-rack.js"></script>
+</html>

@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cerebras WSE · Decode pipeline</title>
+<script src="../shared/theme.js"></script>
+<link rel="stylesheet" href="../shared/theme.css">
+<link rel="stylesheet" href="Cerebras-figures.css">
+<script defer src="../shared/embed.js"></script>
+<style>
+#timeline{display:grid;grid-template-columns: minmax(58px,1.8fr) repeat(9,minmax(0,1fr));gap:clamp(2px,.7vw,6px);margin:18px 0;font:clamp(11px,2.6vw,15px) ui-monospace,monospace}
+#timeline span{display:grid;place-items:center;min-height:34px;border-radius:4px;background:var(--card-bg)}
+#timeline .axis{background:none;color:var(--muted)}
+#timeline .job{color:var(--figure-accent);background:color-mix(in srgb,currentColor 12%,var(--bg))}
+#timeline .b{color:var(--gold)}
+#timeline .c{color:light-dark(#08755f,#64dabc)}
+#timeline .now{box-shadow:inset 0 0 0 1.5px currentColor}
+#timeline .axis.now{background:var(--fg);color:var(--bg)}
+#timeline .future.job{background:transparent;border:1px dashed var(--line)}
+#summary{margin:8px 0}
+</style>
+<main>
+<div class="between"><strong>Three wafers, three output tokens</strong>
+<div class="actions"><button id="single">One request</button><button id="multi">Three requests</button></div></div>
+<div id="timeline" role="img"></div>
+<div class="between"><label for="tick">Time slot <output id="slot"></output></label><button id="advance">Next →</button></div>
+<input type="range" min="1" max="9" value="3" id="tick">
+<strong id="total"></strong>
+<p id="summary" aria-live="polite"></p>
+<small>Letters identify requests, digits identify their tokens. Each wafer runs one group of layers per slot. This example assumes equal stages and ignores transfer and sampling time.</small>
+</main>
+<script src="Cerebras-pipeline.js"></script>
+</html>

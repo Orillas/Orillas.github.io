@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script src="../shared/theme.js"></script>
+<script defer src="../shared/embed.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Locality-aware MoE latency on MiniMax M3</title>
+<link rel="stylesheet" href="Vera-Rubin-figures.css">
+<script src="Vera-Rubin-figures.js"></script>
+<style>
+  .f-baseline { fill: var(--series-baseline); } .f-gold { fill: var(--series-gold); }
+
+  /* hover: the hovered pair stays, other pairs dim */
+  #stage.hov .pair { opacity: .45; }
+  #stage.hov .pair.hot { opacity: 1; }
+
+  .hit { fill: transparent; cursor: pointer; }
+  .hit:focus { outline: none; }
+  .hit:focus-visible { stroke: var(--baseline-text); stroke-width: 1.5; }
+
+  /* speedup labels above each pair: 12px muted, bold ink when below 1.00x */
+  .t-sp { font-size: 12px; fill: var(--muted); }
+  .t-spb { font-size: 12px; font-weight: 600; fill: var(--ink); }
+
+  #cfgseg { margin-top: 12px; }
+  .tbl-tabs { margin-top: 12px; }
+
+  @media (max-width: 560px) {
+    .fig-legend { display: grid; grid-template-columns: 1fr; gap: 6px; }
+  }
+</style>
+</head>
+<body>
+<div class="fig" id="fig">
+  <div class="fig-head">
+    <p class="fig-kicker">Locality-aware MoE · MiniMax M3</p>
+    <div class="fig-head-row">
+      <h1 class="fig-title">Locality-aware MoE latency on MiniMax M3</h1>
+      <div class="fig-seg" id="seg">
+        <button type="button" data-v="on" aria-pressed="true">212/212 SMs · backfill</button>
+        <button type="button" data-v="off" aria-pressed="false">200/212 SMs</button>
+      </div>
+    </div>
+    <p class="fig-sub">FC1 + FC2 latency per rank on Rubin (lower is better). Each tab has its own µs scale.</p>
+    <div class="fig-seg" id="cfgseg" role="group" aria-label="Configuration">
+      <button type="button" data-c="TP2" aria-pressed="true">TP2</button>
+      <button type="button" data-c="TP4" aria-pressed="false">TP4</button>
+      <button type="button" data-c="EP2" aria-pressed="false">EP2</button>
+      <button type="button" data-c="EP4" aria-pressed="false">EP4</button>
+    </div>
+  </div>
+  <div class="fig-frame"><span class="fig-corners"></span>
+    <svg class="fig-stage" id="stage" viewBox="0 0 736 342" role="img" aria-label=""></svg>
+    <p class="fig-note">Mean of 5 repeats, CUDA Graph timing, fixed kernel configurations, HBM at 4752 MHz, balanced routing. avg = geometric mean of the speedups over the 12 token counts shown in the current tab.</p>
+  </div>
+  <div class="fig-legend" id="legend">
+    <span><i class="s-baseline"></i><span>Non-localized (baseline)</span></span>
+    <span><i class="s-gold"></i><span>Localized (locality-aware MoE)</span></span>
+  </div>
+  <button type="button" class="fig-link fig-table-btn" id="tbl-btn" aria-expanded="false">Show table</button>
+  <div class="fig-table-wrap" id="tbl-wrap" hidden></div>
+</div>
+<script src="Vera-Rubin-moe-latency-data.js"></script>
+<script src="Vera-Rubin-moe-latency.js"></script>
+</body>
+</html>

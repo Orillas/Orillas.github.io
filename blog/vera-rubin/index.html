@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How Vera Rubin Keeps Weight Reads Local · Orillas</title>
+<script src="../../shared/theme.js"></script>
+<link rel="stylesheet" href="../../shared/theme.css">
+<script defer src="../../shared/embed.js"></script>
+<link rel="stylesheet" href="../../shared/sources.css">
+<style>
+*{box-sizing:border-box}
+body{margin:auto;max-width:920px;padding:0 4vw 60px;font:16px/1.7 system-ui,sans-serif}
+nav{border-bottom:1px solid var(--border);margin-bottom:36px}
+a{color:inherit;text-underline-offset:4px}
+h1,h2{line-height:1.3;margin:10px 0}
+h1{text-wrap:balance;font-size:clamp(26px,4.5vw,40px)}
+h2{margin-top:54px}
+iframe{display:block;width:100%;border:0;margin:20px 0}
+</style>
+<body>
+    <nav>
+        <div class="nav-left">
+            <a href="../../index.html" class="logo">Orillas</a>
+            <button id="theme-btn" class="theme-toggle" title="Toggle light and dark modes" aria-label="Toggle light and dark modes"></button>
+        </div>
+        <div class="nav-right"><a href="../index.html">← Blogs</a></div>
+    </nav>
+<main>
+<h1>How Vera Rubin Keeps Weight Reads Local</h1>
+<p>To compute C = X × W, two groups of processors share the same input X. Each group needs only half the columns of the weight matrix W. Splitting W along the output dimension N lets each group read its weights from nearby high-bandwidth memory (HBM).</p>
+<iframe data-figure src="../../interactive/Vera-Rubin-matrix-multiply.html" title="Split-N on two locality domains" loading="lazy" height="650"></iframe>
+<h2>How much time do local reads save?</h2>
+<p>The chart shows the combined latency of the two feedforward layers (FC1 and FC2) per rank in MiniMax M3. Shorter bars mean faster execution. Select TP4 and compare the speedup at 32 and 4,096 tokens.</p>
+<iframe data-figure src="../../interactive/Vera-Rubin-moe-latency.html" title="Locality-aware MoE latency on MiniMax M3" loading="lazy" height="500"></iframe>
+<h2 lang="en">Vera Rubin vs GB200, per GPU</h2>
+<iframe data-figure src="../../interactive/Vera-Rubin-gpu-architecture.html" title="Vera Rubin vs GB200, per GPU" loading="lazy" height="760"></iframe>
+<p>The three interactive figures and benchmark results come from the vLLM team’s Vera Rubin preview.&nbsp;<a class="cite" href="#ref-1">[1]</a> The animation shows fewer compute units for clarity. Its timing is illustrative. Each latency value is the average of five runs with balanced routing.</p>
+<h2 id="sources">Sources</h2>
+<ol class="sources">
+    <li id="ref-1"><span>[1]</span><a href="https://vllm.ai/blog/2026-10-09-vera-rubin-preview">vLLM Support for NVIDIA Vera Rubin NVL72: 7.8x Throughput over GB200 NVL72</a></li>
+</ol>
+</main>
+</body>
+</html>

@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cerebras WSE · mesh</title>
+<script src="../shared/theme.js"></script>
+<link rel="stylesheet" href="../shared/theme.css">
+<link rel="stylesheet" href="Cerebras-figures.css">
+<script defer src="../shared/embed.js"></script>
+<style>
+svg{display:block;width:100%;max-width:620px;margin:auto;font:16px ui-monospace,monospace}
+text{fill:currentColor;text-anchor:middle}
+.tile{fill:var(--card-bg);stroke:var(--line)}
+.weight text{fill:var(--figure-accent)}
+.signal{fill:var(--gold)}
+#route{stroke:var(--gold);stroke-width:3;stroke-dasharray:6 4}
+@media(prefers-reduced-motion:no-preference){
+  #route{animation:flow .6s linear infinite}
+  @keyframes flow{to{stroke-dashoffset:-20}}
+}
+</style>
+<main>
+<div class="between"><strong>Two neighbors on one wafer</strong><small id="count"></small></div>
+<svg viewBox="0 0 410 218" role="img" aria-label="Two neighboring cores hold weights 3 and 5. Core A sends its partial product to core B.">
+<defs>
+ <g id="pe">
+  <rect class="tile" width="156" height="184" rx="12"/>
+  <rect y="40" x="10" width="136" height="42" rx="6" fill="var(--brand)" opacity=".12"/>
+  <path d="M78 82v25m-5-5 5 5 5-5" fill="none" stroke="var(--brand)" stroke-width="2"/>
+ </g>
+</defs>
+<use href="#pe" x="4" y="16"/><use href="#pe" x="250" y="16"/>
+<text x="82" y="43">Core A</text><text x="328" y="43">Core B</text>
+<g class="weight"><text x="82" y="83">SRAM · w₁=3</text><text x="328" y="83">SRAM · w₂=5</text></g>
+<text id="a" x="82" y="149"></text><text id="b" x="328" y="149"></text>
+<path d="M160 143H250" stroke="var(--muted)"/>
+<g id="transfer" visibility="hidden">
+ <path id="route" d="M160 143H242"/><path class="signal" d="M250 143l-10-6v12Z"/>
+ <text class="signal" x="205" y="130">6</text>
+</g>
+<text x="205" y="168" font-size="13">fabric</text>
+<text id="sum" class="signal" x="328" y="182"></text>
+</svg>
+<div class="between"><div class="actions" id="steps"></div><button id="next">Next →</button></div>
+<p aria-live="polite" id="note"></p>
+<small>Illustrative mapping of x = [2, 4] and w = [3, 5].</small>
+</main>
+<script src="Cerebras-mesh.js"></script>
+</html>

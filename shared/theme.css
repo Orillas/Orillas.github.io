@@ -1,0 +1,83 @@
+:root {
+    /* 白天模式变量 */
+    --bg: #ffffff;
+    --fg: #1a1a1a;
+    --muted: #666666;
+    --nav-link: #1a1a1a;
+    --card-bg: #f9f9f9;
+    --border: #eeeeee;
+    --accent: #0070f3;
+
+    /* Google 品牌色 */
+    --g-red: #EA4335;
+    --g-yellow: #FBBC05;
+    --g-green: #34A853;
+    --g-blue: #4285F4;
+
+    /* Blob 颜色变量 (清透色系) */
+    --blob-p1: #ffc2e3;
+    --blob-p2: #d4c2ff;
+    --blob-p3: #9bfcfd;
+}
+
+/* 夜间模式变量 */
+[data-theme="dark"] {
+    --bg: #0a0a0a;
+    --fg: #eeeeee;
+    --muted: #aaaaaa;
+    --nav-link: #ffffff;
+    --card-bg: #1c1c1c;
+    --border: #333333;
+    --accent: #3291ff;
+}
+
+/* --- Navbar --- */
+nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 30px 0;
+}
+
+.nav-left { display: flex; align-items: center; gap: 15px; }
+.logo {
+    font-family: -apple-system, "Inter", "Segoe UI", sans-serif;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    font-size: 1.8rem;
+    font-weight: 900;
+    text-decoration: none;
+    color: var(--fg);
+    letter-spacing: -0.02em;
+}
+
+.theme-toggle {
+    background: none;
+    border: none;
+    color: var(--fg);
+    cursor: pointer;
+    padding: 5px;
+    display: flex;
+    align-items: center;
+    transition: opacity 0.2s;
+}
+.theme-toggle:hover { opacity: 0.7; }
+
+.nav-right { display: flex; gap: 20px; }
+.nav-right a {
+    text-decoration: none;
+    color: var(--nav-link);
+    font-size: 0.95rem;
+    font-weight: 500;
+    border-bottom: 1px solid transparent;
+}
+.nav-right a:hover { border-bottom-color: var(--fg); }
+
+body { background: var(--bg); color: var(--fg); }
+.theme-toggle svg { width: 24px; height: 24px; }
+[data-theme="dark"] .sun, [data-theme="light"] .moon { display: none; }
+.nav-right a[aria-current="page"] { border-color: currentColor; }
+@media (max-width: 480px) {
+    nav { flex-wrap: wrap; gap: 12px; }
+    .nav-right { gap: 14px; }
+}

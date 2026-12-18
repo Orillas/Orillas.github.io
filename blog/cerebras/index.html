@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Inside the Cerebras Wafer-Scale Engine · Orillas</title>
+<script src="../../shared/theme.js"></script>
+<link rel="stylesheet" href="../../shared/theme.css">
+<script defer src="../../shared/embed.js"></script>
+<link rel="stylesheet" href="../../shared/sources.css">
+<style>
+*{box-sizing:border-box}
+body{margin:auto;max-width:920px;padding:0 4vw 60px;font:16px/1.7 system-ui,sans-serif}
+nav{border-bottom:1px solid var(--border);margin-bottom:36px}
+a{color:inherit;text-underline-offset:4px}
+h1,h2,h3{line-height:1.3;margin:10px 0}
+h1{text-wrap:balance;font-size:clamp(26px,4.5vw,40px)}
+h2{font-size:clamp(24px,3.8vw,31px);margin-top:0;text-wrap:balance}
+h3{margin-top:34px;font-size:21px}
+section,#sources{margin-top:50px;border-top:1px solid var(--border);padding-top:28px;scroll-margin-top:12px}
+.contents{display:flex;flex-wrap:wrap;gap:6px 20px;margin:24px 0 0;font-size:15px}
+.contents a{color:light-dark(#a43814,#ff986e)}
+#decode{margin-top:24px}
+.example{padding:4px 18px;border-left:3px solid #f15a29;background:var(--card-bg)}
+.example strong{font-variant-numeric:tabular-nums}
+iframe{display:block;width:100%;border:0;margin:20px 0}
+</style>
+<body>
+    <nav>
+        <div class="nav-left">
+            <a href="../../index.html" class="logo">Orillas</a>
+            <button id="theme-btn" class="theme-toggle" title="Toggle light and dark modes" aria-label="Toggle light and dark modes"></button>
+        </div>
+        <div class="nav-right"><a href="../index.html">← Blogs</a></div>
+    </nav>
+<main>
+<h1>Inside the Cerebras Wafer-Scale Engine</h1>
+<p>Each time a language model generates a token, it needs the weights of its active layers again. The Cerebras Wafer-Scale Engine (WSE) keeps those weights in static RAM (SRAM) beside the cores that use them. Follow one weight read from a core to a wafer, then across a rack.</p>
+<div class="contents" role="navigation" aria-label="Article sections">
+    <a href="#decode">SRAM and decode</a>
+    <a href="#wafer">The wafer</a>
+    <a href="#scale">CS-3 and CS-4</a>
+    <a href="#sources">Sources</a>
+</div>
+<section id="decode">
+<h2>How local SRAM speeds up decode</h2>
+<p>During prompt processing, a layer can reuse the same weights across many input tokens. During ordinary autoregressive decode, a single request advances one token at a time. At small batch sizes, the cores can spend much of their time waiting for weights.&nbsp;<a class="cite" href="#ref-1">[1]</a></p>
+<div class="example">
+<p>Consider a dense model with <strong>70 billion parameters</strong>. At two bytes per BF16 weight, reading every weight once per token moves <strong>140 GB</strong>. To generate 100 tokens per second for one request, those reads alone would require <strong>14 TB/s</strong>.</p>
+</div>
+<p>On GPU</a>, a core can read weights from nearby high-bandwidth memory. Cerebras distributes the weights among thousands of small SRAM banks. Each core reads its own share in parallel with the others, so the same weights can serve successive tokens without another trip off the wafer.&nbsp;<a class="cite" href="#ref-1">[1]</a></p>
+<h3>What moves when the weights stay put?</h3>
+<p>Each processing element pairs a compute engine with 48 KB of local memory for code, data and the stack. The WSE-3 core also has a 512-byte cache. A single vector instruction can operate on eight 16-bit floating-point values or sixteen 8-bit integers.&nbsp;<a class="cite" href="#ref-2">[2]</a> A five-port router connects the engine to its north, south, east and west neighbors. The router can forward small messages called <em>wavelets</em> while the engine continues computing.&nbsp;<a class="cite" href="#ref-3">[3]</a></p>
+<p>A matrix–vector multiplication consists of many dot products. For one of them, split the weights [3, 5] and input [2, 4] across two cores. Step through the example to see how the cores combine their results using the on-chip network, or fabric.</p>
+<iframe data-figure src="../../interactive/Cerebras-mesh.html" title="A dot product across two processing elements" height="450"></iframe>
+<p>Core A sends its partial product, 6, to core B. Core B adds its own 20 to get 26. When the next token arrives, the input changes but both weights stay in place. For a longer route, intermediate routers can forward the value without involving their compute engines. If a receiving buffer fills, traffic on that virtual channel stalls back toward the sender.</p>
+</section>
+<section id="wafer">
+<h2>How 900,000 cores form one wafer</h2>
+<p>One core has just 48 KB of SRAM. Together, the 900,000 active cores of WSE-3 provide 44 GB of distributed SRAM. To run a layer across that many cores, the network must carry partial results between them, including across the edges of individual dies.&nbsp;<a class="cite" href="#ref-2">[2]</a></p>
+<h3>Connecting 84 die regions</h3>
+<p>A lithography tool prints a limited area of silicon in one exposure. The WSE-3 spans 84 such regions, each with roughly 10,700 active cores. Cerebras and TSMC extended the on-chip links across the boundaries between exposures on the 5 nm process. A core at the edge of one region can communicate with its neighbor across the boundary at full link performance.&nbsp;<a class="cite" href="#ref-2">[2]</a></p>
+<p>Start with the 12 × 7 layout.&nbsp;<a class="cite" href="#ref-4">[4]</a> Scroll over the wafer to zoom toward the pointer, or drag to explore the mesh. Choose <strong>Randomize</strong> to scatter faults across the wafer. Select <strong>Die</strong> to inspect the highlighted fault, then compare <strong>Before</strong> and <strong>Bypass</strong> on the same row. The dashed line beyond a fault marks the part of the route that packets cannot reach.</p>
+<p>For a closer look, choose <strong>Core</strong>. A gold marker shows the spare taking over the failed site’s work. On the map, the arrow keys move the selection, Enter zooms to the core and Escape resets the view.</p>
+<iframe data-figure src="../../interactive/Cerebras-wafer.html" title="Explore the WSE-3 wafer, die boundaries and core repair" height="650"></iframe>
+<p>Software expects a complete rectangular grid. To ship a wafer, Cerebras must recover that grid from imperfect silicon and run it at the target clock within the power budget.</p>
+<h3 id="yield">How can a wafer with defects still pass?</h3>
+<p>Start with the defect density in Cerebras’s worked example.&nbsp;<a class="cite" href="#ref-5">[5]</a> At 0.001 defects per mm², a 46,225 mm² processor would encounter about 46 defects on average. If each hit disables a different 0.05 mm² core, the disabled cores cover about 2.3 mm². A defect in shared circuitry can have a much larger impact.</p>
+<p>Fine-grained cores limit the damage. Manufacturing tests identify faulty sites, then configuration software assigns their logical positions to healthy cores and uses redundant links to restore neighbor connections. Cerebras describes about 970,000 physical cores in its WSE-3 example, of which 900,000 are exposed to software. Whether a spare can help depends on where it sits and which paths still work.</p>
+<p>Try <strong>Scattered</strong> and <strong>Clustered</strong> below. Both introduce three faults. Switch rerouting off and back on to see which connections change.</p>
+<iframe data-figure src="../../interactive/Cerebras-repair.html" title="Interactive physical core failures and logical mesh repair" height="620"></iframe>
+<p>In the scattered case, three rows each draw on a spare. In the clustered case, row 3 needs two replacements and has only one. Even with spare capacity elsewhere, this example falls one core short. The fraction of mapped cores describes this array. Manufacturing yield measures how many wafers in a production run pass all required tests.</p>
+<h3>What if all the cores work but some run slowly?</h3>
+<p>Two working regions can need different voltages to reach the same clock speed. Cerebras describes independent voltage tuning across 84 regions.&nbsp;<a class="cite" href="#ref-6">[6]</a> During testing, engineers measure local circuit speed under load, adjust each region’s supply and retest. This helps slower regions meet timing while keeping total power within budget.</p>
+<p>In the company’s two-region example, A needs 0.70 V and B needs 0.75 V. A shared 0.70 V leaves B too slow. Raising both to 0.75 V wastes power in A. At fixed frequency, dynamic power scales with voltage squared. With equal capacitance and activity, tuning A separately cuts the pair’s dynamic power by <strong>6.4%</strong> compared with running both at 0.75 V. This percentage applies to the example pair only.</p>
+</section>
+<section id="scale">
+<h2>Scaling from one CS-3 to a CS-4 rack</h2>
+<p>A CS-3 integrates one WSE-3 with its power, cooling and network connections. A CS-4 rack combines three WSE-3 Turbo processors.&nbsp;<a class="cite" href="#ref-7">[7]</a></p>
+<h3>Power, cooling and I/O in the Nexus rack</h3>
+<p>In the CS-4 Nexus rack, each of three removable rear modules, called <em>backpacks</em>, carries one Turbo wafer, local power conversion, liquid cooling and I/O. The front holds the shared power infrastructure.&nbsp;<a class="cite" href="#ref-7">[7]</a> The three backpacks stack vertically, each with its own upright wafer parallel to the back of the rack. In <strong>Side</strong> view the orange strip marks the wafer edge. Switch to <strong>Rear</strong> with <strong>Cutaway</strong> on to see the square faces. Turn it off to see the plumbing that normally covers them.</p>
+<iframe data-figure src="../../interactive/Cerebras-rack.html" title="Side and rear cutaways of three vertically stacked CS-4 backpacks" loading="lazy" height="620"></iframe>
+<p>Why shorten the last stretch of the power path? Resistive loss grows with the square of current (P = I²R). Doubling current at fixed resistance would quadruple that loss. Cerebras reports a converter-to-silicon distance of about 0.5 mm, compared with roughly 50 mm in its conventional GPU example.&nbsp;<a class="cite" href="#ref-8">[8]</a> The shorter path helps deliver nearly twice the power at similar voltage. Distance alone cannot tell us the resistance or efficiency.</p>
+<h3>Where does the sixfold bandwidth increase come from?</h3>
+<p>The Turbo still has 44 GB per wafer. Cerebras redesigned power delivery and cooling so the processor can run at a higher frequency. Peak SRAM bandwidth doubles from 21.6 PB/s on WSE-3 to 43.2 PB/s on WSE-3 Turbo. Three wafers reading in parallel bring the rack total to 129.6 PB/s.&nbsp;<a class="cite" href="#ref-9">[9]</a></p>
+<iframe data-figure src="../../interactive/Cerebras-specs.html" title="CS-3 and CS-4 specifications per wafer and per system" loading="lazy" height="480"></iframe>
+<p>Three bandwidth figures describe three different trips. On one Turbo wafer, local SRAM reads and writes share 43.2 PB/s of aggregate bandwidth. The routers together provide 53.5 PB/s on the fabric. Leaving the wafer uses a 2.4 Tb/s interface, equivalent to 300 GB/s. Keeping frequent exchanges within a stage limits the traffic on that last link.</p>
+<p>Cerebras lists I/O latency of 5 µs for CS-3 and as little as 2 µs for CS-4.&nbsp;<a class="cite" href="#ref-9">[9]</a> Neither figure includes the work of running a model layer. To estimate token latency we would also need the stage compute times, transfer sizes and scheduling delays.</p>
+<h3>What fits in 44 GB per wafer?</h3>
+<p>For inference, Cerebras can split a model at layer boundaries. One wafer runs the first group of layers and sends its output activations to the next wafer. Each group keeps its weights in local SRAM across successive tokens.&nbsp;<a class="cite" href="#ref-1">[1]</a></p>
+<p>Return to the 70-billion-parameter example. Its 140 GB of BF16 weights exceed even the 132 GB across a CS-4 rack. At 44 GB per wafer, that takes at least four wafers. Switch to one byte per weight and the minimum drops to two. Actual placement also needs room for the KV cache, activations and code.</p>
+<iframe data-figure src="../../interactive/Cerebras-capacity.html" title="Minimum wafer count for model weights" loading="lazy" height="400"></iframe>
+<h3>How do three wafers share a model?</h3>
+<p>Suppose we spread those 70 GB of weights across three Turbo wafers in one rack. With an even split, each wafer holds about 23.3 GB of weights. This leaves room on each wafer for working data and gives us three pipeline stages.</p>
+<p>Within each stage, the cores exchange partial sums and route work to selected experts in a mixture-of-experts layer. At the stage boundary, the next wafer needs the layer output.&nbsp;<a class="cite" href="#ref-8">[8]</a> For a hidden width of 8,192, one BF16 activation vector occupies 8,192 × 2 = 16,384 bytes, or 16 KiB. That is the payload for one token at one boundary, before protocol overhead.</p>
+<iframe data-figure src="../../interactive/Cerebras-pipeline.html" title="Compare serial decoding with three independent requests" loading="lazy" height="440"></iframe>
+<p>Look at slot 3. With three requests, wafer 3 finishes A1 while wafers 2 and 1 work on B1 and C1. With one request, A2 must wait until the model has produced A1. The first token takes three slots in either case. Overlapping independent work raises throughput.</p>
+<p>The distinction matters for decode. Local SRAM reduces the time each stage spends reading weights. More wafers let the system hold larger models and serve more requests concurrently. A single request still has to traverse every stage before it can start its next token.</p>
+</section>
+<h2 id="sources">Sources</h2>
+<ol class="sources">
+    <li id="ref-1"><span>[1]</span><a href="https://www.cerebras.ai/blog/introducing-cerebras-inference-ai-at-instant-speed">Introducing Cerebras Inference: AI at Instant Speed</a></li>
+    <li id="ref-2"><span>[2]</span><a href="https://hc2024.hotchips.org/assets/program/conference/day2/72_HC2024.Cerebras.Sean.v03.final.pdf#page=29">Wafer-Scale AI: GPU Impossible Performance — Sean Lie, Hot Chips 2024, slides 29–31</a></li>
+    <li id="ref-3"><span>[3]</span><a href="https://labs.cerebras.ai/reference/architecture/">Architecture Notes — Cerebras Labs SDK</a></li>
+    <li id="ref-4"><span>[4]</span><a href="https://www.eecs.umich.edu/courses/eecs570/lectures/20.pdf#page=9">Beyond GPUs and TPUs — University of Michigan, EECS 570, slide 9</a></li>
+    <li id="ref-5"><span>[5]</span><a href="https://www.cerebras.ai/blog/100x-defect-tolerance-how-cerebras-solved-the-yield-problem">100x Defect Tolerance: How Cerebras Solved the Yield Problem</a></li>
+    <li id="ref-6"><span>[6]</span><a href="https://www.cerebras.ai/blog/how-to-yield-at-wafer-scale">How to Yield at Wafer Scale</a></li>
+    <li id="ref-7"><span>[7]</span><a href="https://www.cerebras.ai/blog/introducing-cerebras-cs-4">Introducing Cerebras CS-4: The Fastest AI Gets Faster</a></li>
+    <li id="ref-8"><span>[8]</span><a href="https://www.cerebras.ai/blog/ultrafast-frontier-inference-cerebras-deep-dive-at-hot-chips-2026">Ultrafast Frontier Inference: Cerebras Deep Dive at Hot Chips 2026</a></li>
+    <li id="ref-9"><span>[9]</span><a href="https://investors.cerebras.ai/news-releases/news-release-details/cerebras-unveils-cs-4-30-times-faster-gpu-based-solutions">Cerebras Unveils CS-4: Up to 30 Times Faster than GPU-based Solutions</a></li>
+</ol>
+</main>
+</body>
+</html>

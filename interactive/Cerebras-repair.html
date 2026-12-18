@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cerebras WSE · Defect routing</title>
+<script src="../shared/theme.js"></script>
+<link rel="stylesheet" href="../shared/theme.css">
+<link rel="stylesheet" href="Cerebras-figures.css">
+<script defer src="../shared/embed.js"></script>
+<style>
+main{--red:light-dark(#b42b37,#ff979e)}
+.layout{display:grid;grid-template-columns:1.35fr 1fr;align-items:center;gap:24px;margin:22px 0}
+#array{display:grid;grid-template-columns:repeat(6,1fr);position:relative;isolation:isolate}
+#array button{padding:0;aspect-ratio:1;margin:14%;font:600 clamp(12px,3vw,16px) ui-monospace,monospace;border:1px solid currentColor;border-radius:18%;background:var(--bg)}
+#array button:hover{outline:2px solid var(--muted)}
+#array .bad{color:var(--red);background:var(--bg);border-style:dashed}
+#array .spare{color:var(--muted);border-style:dashed}
+#array .gold{background:light-dark(#fff1da,#392a15)}
+svg{position:absolute;width:100%;height:100%;z-index:-1;stroke-width:2.2;stroke:var(--brand)}
+line.shift{stroke:var(--gold)}
+#result{display:block;font-size:clamp(22px,4vw,30px);line-height:1.3}
+#detail{margin:10px 0}
+@media(max-width:570px){.layout{grid-template-columns:1fr;gap:14px}#array{width:min(100%,330px);margin:auto}}
+</style>
+<main>
+<div class="between"><strong>Can we recover a 5 × 5 mesh?</strong>
+<div class="actions"><button id="spread">Scattered</button><button id="cluster">Clustered</button><button id="clear">Clear</button></div></div>
+<div class="layout">
+<div id="array" role="group" aria-label="Toggle defects in five rows of six physical cores">
+<svg viewBox="0 0 360 300" preserveAspectRatio="none" aria-hidden="true"></svg>
+</div>
+<div>
+<div aria-live="polite">
+<small id="counts"></small>
+<strong id="result"></strong>
+<p id="detail"></p>
+</div>
+<button id="repair" aria-pressed="true">Rerouting on</button>
+</div>
+</div>
+<small>Tap a core to toggle a fault (×). S marks an unused spare. Numbers are logical columns. <span class="gold">Gold shows reassigned cores and links.</span></small>
+<p>This teaching model gives each row one spare and permits links to skip a failed site. Cerebras has not specified this layout for WSE-3.</p>
+</main>
+<script src="Cerebras-repair.js"></script>
+</html>
